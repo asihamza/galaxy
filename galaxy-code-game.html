@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شيفرة المجرّة: مهمة إنقاذ المحطة الفضائية</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🚀%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e6edfb; --surface:#ffffff; --ink:#0e1a3d; --muted:#53608a; --line:#c4d0ee;
+  --accent:#3350d4; --accent-ink:#ffffff; --gold:#a8730a; --good:#13794a; --bad:#c0262d;
+  --good-bg:rgba(19,121,74,.12); --bad-bg:rgba(192,38,45,.10); --soft:#eef2ff; --o2:#1a8f5a;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#070b1f; --surface:#101938; --ink:#e7edff; --muted:#9aa9d6; --line:#26346b;
+    --accent:#6ea8ff; --accent-ink:#06122e; --gold:#ffd166; --good:#4ade80; --bad:#ff7b7b;
+    --good-bg:rgba(74,222,128,.13); --bad-bg:rgba(255,123,123,.13); --soft:#17224a; --o2:#4ade80;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#070b1f; --surface:#101938; --ink:#e7edff; --muted:#9aa9d6; --line:#26346b;
+  --accent:#6ea8ff; --accent-ink:#06122e; --gold:#ffd166; --good:#4ade80; --bad:#ff7b7b;
+  --good-bg:rgba(74,222,128,.13); --bad-bg:rgba(255,123,123,.13); --soft:#17224a; --o2:#4ade80;
+  color-scheme:dark;
+}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px);}
+*,*::before,*::after{box-sizing:inherit;}
+body{
+  margin:0; min-height:100%; background-color:var(--bg); color:var(--ink);
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, var(--muted), transparent),
+    radial-gradient(1px 1px at 34% 62%, var(--muted), transparent),
+    radial-gradient(1.5px 1.5px at 58% 28%, var(--muted), transparent),
+    radial-gradient(1px 1px at 79% 74%, var(--muted), transparent),
+    radial-gradient(1.5px 1.5px at 91% 12%, var(--muted), transparent),
+    radial-gradient(1px 1px at 66% 90%, var(--muted), transparent);
+  background-size:420px 420px;
+  font-family:Tajawal,"Segoe UI",Tahoma,sans-serif; font-size:18px; line-height:1.75;
+}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:30; background:var(--surface);}
+h1,h2,h3{font-family:"Reem Kufi",Tajawal,"Segoe UI",sans-serif; line-height:1.3; margin:0 0 .4em;}
+h1{font-size:clamp(2.1rem,8vw,3.4rem); font-weight:700;} h2{font-size:1.5rem;} h3{font-size:1.15rem;}
+p{margin:.4em 0 .8em;}
+.em{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}
+.hud{position:sticky; top:env(safe-area-inset-top,0px); z-index:40; background:var(--surface); border-bottom:1px solid var(--line); padding:8px 14px;}
+.hud[hidden]{display:none;}
+.hud-in{max-width:780px; margin:0 auto; display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+.o2wrap{flex:1; min-width:150px;}
+.o2lbl{display:flex; justify-content:space-between; font-size:.9rem; color:var(--muted);}
+.o2bar{height:12px; border-radius:7px; background:var(--line); overflow:hidden;}
+.o2bar i{display:block; height:100%; width:100%; background:var(--o2); transition:width .4s, background .4s;}
+.o2bar.low i{background:var(--bad);}
+.o2bar.low{animation:pulse 1s infinite;}
+@keyframes pulse{50%{opacity:.55}}
+@media (prefers-reduced-motion: reduce){.o2bar.low{animation:none;}}
+.chip{background:var(--soft); border:1px solid var(--line); border-radius:999px; padding:1px 14px; font-family:"Reem Kufi",Tajawal,sans-serif; font-weight:700; white-space:nowrap;}
+.wrap{max-width:780px; margin:0 auto; padding:16px 16px 70px;}
+.screen{display:none;} .screen.on{display:block;}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:18px; margin:14px 0;}
+.hero{text-align:center; padding:26px 0 6px;} .hero .big{font-size:4rem; line-height:1;}
+.hero h1::after{content:""; display:block; width:100px; height:4px; background:var(--gold); border-radius:3px; margin:10px auto 0;}
+.sub{color:var(--muted);}
+.btn{font:inherit; font-weight:700; cursor:pointer; border:0; border-radius:12px; background:var(--accent); color:var(--accent-ink); padding:.6em 1.4em; min-height:48px;}
+.btn.ghost{background:transparent; color:var(--ink); border:2px solid var(--line);}
+.btn.sm{min-height:42px; padding:.4em 1em; font-size:.95rem;}
+.btn:disabled{opacity:.45; cursor:not-allowed;}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold); outline-offset:2px;}
+input[type=text],select{font:inherit; color:var(--ink); background:var(--surface); border:2px solid var(--line); border-radius:10px; padding:.4em .7em; min-height:46px; max-width:100%;}
+input.num{width:6rem; text-align:center; direction:ltr; font-size:1.2rem;}
+input.ok,select.ok{border-color:var(--good); background:var(--good-bg);} input.no,select.no{border-color:var(--bad); background:var(--bad-bg);}
+.row{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+.center{text-align:center;}
+.mtag{display:flex; justify-content:space-between; color:var(--muted); font-size:.95rem; margin-bottom:4px;}
+.stars{color:var(--gold); letter-spacing:.12em; font-size:1.3rem;}
+.fbk{margin-top:14px; padding:12px 16px; border-radius:10px; border-inline-start:5px solid var(--line); display:none;}
+.fbk.on{display:block;} .fbk.ok{background:var(--good-bg); border-color:var(--good);} .fbk.no{background:var(--bad-bg); border-color:var(--bad);}
+.hintbox{margin-top:12px; padding:10px 16px; border-inline-start:5px solid var(--gold); background:var(--soft); border-radius:8px; display:none;}
+.hintbox.on{display:block;} .hintbox ol{margin:.2em 0 0; padding-inline-start:1.3em;}
+.bar{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:16px;}
+.shake{animation:shk .35s;} @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media (prefers-reduced-motion: reduce){.shake{animation:none;}}
+.eqs{background:var(--soft); border-radius:12px; padding:10px 16px; margin:10px 0;}
+.eqline{font-size:1.5rem; padding:4px 0; direction:ltr; text-align:center; font-family:"Reem Kufi",Tajawal,sans-serif;}
+.eqline .em{font-size:1.7rem;}
+.ans{display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin:8px 0;}
+.ans .em{font-size:1.8rem;}
+.seq{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0; padding:8px 12px; background:var(--soft); border-radius:12px;}
+.seq .nums{font-family:"Reem Kufi",Tajawal,sans-serif; font-size:1.5rem; direction:ltr; letter-spacing:.06em;}
+.hist{width:100%; border-collapse:collapse; margin-top:10px;}
+.hist td,.hist th{border-bottom:1px solid var(--line); padding:6px; text-align:center;}
+.hist .g{font-family:"Reem Kufi",Tajawal,sans-serif; font-size:1.4rem; letter-spacing:.3em; direction:ltr;}
+.sud{display:grid; grid-template-columns:repeat(4,1fr); gap:0; width:min(100%,320px); margin:12px auto; border:3px solid var(--ink); border-radius:8px; overflow:hidden; direction:ltr;}
+.cell{aspect-ratio:1; display:grid; place-items:center; font-family:"Reem Kufi",Tajawal,sans-serif; font-size:1.8rem; font-weight:700; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; padding:0; border-radius:0;}
+.cell.r1{border-bottom:3px solid var(--ink);}
+.cell.c1{border-inline-end:3px solid var(--ink);}
+.cell.given{background:var(--soft); cursor:default;}
+.cell.sel{outline:3px solid var(--gold); outline-offset:-3px;}
+.cell.bad{color:var(--bad); background:var(--bad-bg);}
+.pad{display:flex; gap:8px; justify-content:center; flex-wrap:wrap;}
+.pad button{width:3.4rem; height:3.4rem; font:inherit; font-size:1.4rem; font-weight:700; border-radius:12px; border:2px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer;}
+.clues{padding-inline-start:1.3em; margin:.4em 0;}
+.clues li{margin:.3em 0;} .clues li.t{color:var(--good);} .clues li.f{color:var(--bad);}
+.seat{display:flex; align-items:center; gap:10px; margin:8px 0;}
+.seat b{min-width:4.5rem;}
+.jars{display:flex; gap:28px; justify-content:center; align-items:flex-end; margin:14px 0; direction:ltr;}
+.jar{width:96px; text-align:center;}
+.tank{height:150px; border:3px solid var(--ink); border-top:0; border-radius:0 0 18px 18px; position:relative; overflow:hidden; background:var(--soft);}
+.tank.small{height:90px;}
+.tank i{position:absolute; bottom:0; inset-inline:0; background:var(--accent); transition:height .35s; opacity:.85;}
+.jar .lv{font-family:"Reem Kufi",Tajawal,sans-serif; font-size:1.3rem; font-weight:700;}
+.acts{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px;}
+.pegs{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0; direction:ltr;}
+.peg{min-height:190px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; padding:8px 4px 0; border:2px solid var(--line); border-radius:12px; background:var(--soft); cursor:pointer; font:inherit; color:inherit; position:relative;}
+.peg::before{content:""; position:absolute; bottom:0; top:20px; width:8px; background:var(--line); border-radius:4px; z-index:0;}
+.peg.sel{border-color:var(--gold); box-shadow:0 0 0 3px var(--gold) inset;}
+.disc{height:24px; border-radius:12px; background:var(--accent); z-index:1; border:2px solid var(--ink);}
+.disc.d2{background:#e8a33d;} .disc.d3{background:#35b57d;} .disc.d4{background:#d65f8f;}
+.mv{text-align:center; font-weight:700; margin:4px 0;}
+.score{text-align:center; border:3px double var(--gold); border-radius:16px; padding:14px 10px; margin:12px 0;}
+.score .bg{font-family:"Reem Kufi",Tajawal,sans-serif; font-size:clamp(2.6rem,12vw,4rem); font-weight:700; color:var(--gold); line-height:1.1;}
+.line{display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px dashed var(--line);}
+.toast{position:fixed; bottom:calc(20px + env(safe-area-inset-bottom,0px)); inset-inline:16px; margin:auto; width:fit-content; max-width:92%; background:var(--ink); color:var(--bg); padding:10px 18px; border-radius:10px; font-weight:500; z-index:60; display:none; text-align:center;}
+.toast.on{display:block;}
+</style>
+</head>
+<body>
+
+<header class="hud" id="hud" hidden>
+  <div class="hud-in">
+    <span class="chip" id="hMission">المهمة 1/7</span>
+    <div class="o2wrap">
+      <div class="o2lbl"><span>الأكسجين</span><span id="o2txt">100%</span></div>
+      <div class="o2bar" id="o2bar"><i id="o2fill"></i></div>
+    </div>
+    <span class="chip">النقاط <span id="hScore">0</span></span>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="screen on" id="home">
+  <div class="hero"><div class="big em">🚀</div><h1>شيفرة المجرّة</h1><p class="sub">مهمة إنقاذ المحطة الفضائية «نجمة-7»</p></div>
+  <div class="card">
+    <p>انطلقت إشارة استغاثة من المحطة «نجمة-7»: تعطّل نظام الحماية، والأكسجين يتناقص، وأبواب المحطة السبعة مقفلة بألغاز لا يفتحها إلا العقول المتوقّدة.</p>
+    <p>أنتم طاقم الإنقاذ. حلّوا المهام السبع قبل أن ينفد الأكسجين!</p>
+    <ul>
+      <li>الأكسجين يتناقص مع مرور الوقت.</li>
+      <li>كل محاولة خاطئة تكلّفكم 3% من الأكسجين، وكل تلميح 5%.</li>
+      <li>كل مهمة تنجزونها تمنحكم 8% أكسجين إضافية.</li>
+      <li>أقل الأخطاء وأقل التلميحات تعني نجومًا ونقاطًا أكثر.</li>
+    </ul>
+    <label class="row" style="margin-top:8px"><input type="checkbox" id="practice" style="width:1.3rem;height:1.3rem"> <span>وضع الاستكشاف: بلا عدّاد أكسجين (للتدرّب)</span></label>
+  </div>
+  <div class="center"><button class="btn" id="launch" style="font-size:1.25rem; padding:.7em 2.2em">انطلقوا!</button></div>
+</section>
+
+<section class="screen" id="game">
+  <div class="card">
+    <div class="mtag"><span id="mNum"></span><span id="mHints"></span></div>
+    <h2 id="mTitle"></h2>
+    <p class="sub" id="mStory"></p>
+    <div id="mBody"></div>
+    <div class="fbk" id="mFb"></div>
+    <div class="bar"><button class="btn ghost sm" id="hintBtn">💡 تلميح</button></div>
+    <div class="hintbox" id="hintBox"></div>
+  </div>
+</section>
+
+<section class="screen" id="mEnd">
+  <div class="card center">
+    <div class="big em" style="font-size:3.4rem" id="eIcon">✅</div>
+    <h2 id="eTitle"></h2>
+    <p class="stars" id="eStars"></p>
+    <p id="eText"></p>
+    <p id="eNote" class="sub"></p>
+    <button class="btn" id="eNext">المهمة التالية</button>
+  </div>
+</section>
+
+<section class="screen" id="final">
+  <div class="card center">
+    <div class="big em" style="font-size:3.6rem">🌌</div>
+    <h1>أنقذتم المحطة!</h1>
+    <div class="score"><div class="sub">لقبكم</div><div class="bg" id="rank"></div><p id="rankTx" style="margin:.2em 0 0"></p></div>
+    <p>النقاط الكلية: <strong id="tScore"></strong> <span class="sub" id="tNote"></span></p>
+  </div>
+  <div class="card"><h2>ملخّص المهام</h2><div id="sum"></div></div>
+  <div class="center"><button class="btn" id="again">رحلة جديدة</button></div>
+</section>
+
+<section class="screen" id="over">
+  <div class="card center">
+    <div class="big em" style="font-size:3.6rem">🛰️</div>
+    <h1>نفد الأكسجين</h1>
+    <p>انقطع الاتصال بالمحطة قبل إكمال المهمة. حصلتم على <strong id="oScore"></strong> نقطة، وأنجزتم <strong id="oDone"></strong> من 7 مهام.</p>
+    <p class="sub">جرّبوا من جديد بخطة أسرع، أو استخدموا وضع الاستكشاف للتدرّب.</p>
+    <button class="btn" id="again2">حاولوا من جديد</button>
+  </div>
+</section>
+
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  function $(s){return document.querySelector(s);}
+  function norm(v){return String(v).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);}).trim();}
+  function stars(n){var s='';for(var i=0;i<3;i++)s+=i<n?'★':'☆';return s;}
+  function shake(el){el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');}
+  var toastT; function toast(m){var t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('on');},2400);}
+
+  var S={ox:100,score:0,m:0,res:[],practice:false,tick:0,timer:null,over:false,cur:null};
+  var TOTAL=7;
+
+  function hud(){
+    $('#o2txt').textContent=Math.round(S.ox)+'%'; $('#o2fill').style.width=S.ox+'%';
+    $('#o2bar').classList.toggle('low',S.ox<=25 && !S.practice);
+    $('#hScore').textContent=S.score; $('#hMission').textContent='المهمة '+Math.min(S.m+1,TOTAL)+'/'+TOTAL;
+    if(S.practice){ $('#o2txt').textContent='استكشاف'; }
+  }
+  function oxy(d){ if(S.practice) return; S.ox=Math.max(0,Math.min(100,S.ox+d)); hud(); if(S.ox<=0) gameOver(); }
+  function show(id){ ['home','game','mEnd','final','over'].forEach(function(s){$('#'+s).classList.remove('on');}); $('#'+id).classList.add('on'); $('#hud').hidden=(id==='home'||id==='over'); window.scrollTo(0,0); }
+  function fb(msg,ok){ var f=$('#mFb'); f.className='fbk on '+(ok?'ok':'no'); f.textContent=msg; }
+  function clearFb(){ var f=$('#mFb'); f.className='fbk'; f.textContent=''; }
+
+  var api={
+    wrong:function(msg){ if(S.over||!S.cur) return; S.cur.miss++; fb(msg,false); shake($('#mBody')); oxy(-3); },
+    say:function(msg,ok){ fb(msg,ok); },
+    done:function(o){
+      if(!S.cur||S.cur.done) return; S.cur.done=true; o=o||{};
+      var c=S.cur;
+      var pts = (o.pts!==undefined)? o.pts : Math.max(20,100-10*c.miss-20*c.hints);
+      var st = (o.stars!==undefined)? o.stars : (c.miss===0&&c.hints===0)?3:(c.miss<=2?2:1);
+      S.score+=pts; S.res.push({t:MS[S.m].t, ic:MS[S.m].ic, st:st, pts:pts});
+      oxy(8); hud();
+      $('#eIcon').textContent=o.fail?'⚠️':MS[S.m].ic; $('#eTitle').textContent=o.fail?'تجاوزتم المهمة بخسارة':'أنجزتم: '+MS[S.m].t;
+      $('#eStars').textContent=stars(st);
+      $('#eText').textContent='+'+pts+' نقطة'+(S.practice?'':'، و+8% أكسجين');
+      $('#eNote').textContent=o.note||'';
+      $('#eNext').textContent=(S.m===TOTAL-1)?'اعرضوا النتيجة النهائية':'المهمة التالية';
+      setTimeout(function(){ if(!S.over) show('mEnd'); },700);
+    }
+  };
+
+  function startMission(i){
+    S.m=i; S.cur={miss:0,hints:0,done:false,ctx:{}};
+    var M=MS[i];
+    $('#mNum').textContent='المهمة '+(i+1)+' من '+TOTAL; $('#mTitle').textContent=M.ic+' '+M.t; $('#mStory').textContent=M.story;
+    $('#mHints').textContent=''; clearFb(); $('#hintBox').className='hintbox'; $('#hintBox').innerHTML='';
+    $('#hintBtn').disabled=false; $('#mBody').innerHTML='';
+    show('game'); hud(); M.init($('#mBody'));
+  }
+  $('#hintBtn').addEventListener('click',function(){
+    var M=MS[S.m], c=S.cur; if(!c||c.done||S.over) return;
+    if(c.hints>=M.hints.length){ toast('لا توجد تلميحات أخرى لهذه المهمة'); return; }
+    var h=M.hints[c.hints]; var txt=(typeof h==='function')?h():h;
+    c.hints++; oxy(-5); hud();
+    var box=$('#hintBox'); box.classList.add('on');
+    var li=document.createElement('li'); li.textContent=txt;
+    var ol=box.querySelector('ol'); if(!ol){ box.innerHTML='<strong>التلميحات:</strong><ol></ol>'; ol=box.querySelector('ol'); }
+    ol.appendChild(li);
+    if(c.hints>=M.hints.length) $('#hintBtn').disabled=true;
+  });
+  $('#eNext').addEventListener('click',function(){ if(S.m>=TOTAL-1) finalScreen(); else startMission(S.m+1); });
+
+  /* ================= المهمات ================= */
+  var MS=[];
+
+  /* 1: معادلات الرموز */
+  MS.push({t:'ميزان الكواكب', ic:'🪐', story:'الباب الأول مقفل بمعادلات الرموز. كل رمز يخفي عددًا ثابتًا. اكتشفوا قيمة كل رمز.',
+    hints:['ابدؤوا من المعادلة الأولى: ثلاث نجمات معًا تساوي 27.','النجمة = 9. عوّضوها في المعادلة الثانية لتجدوا قيمة القمر، ثم الكوكب من الثالثة.'],
+    init:function(root){
+      root.innerHTML='<div class="eqs"><div class="eqline"><span class="em">⭐</span> + <span class="em">⭐</span> + <span class="em">⭐</span> = 27</div><div class="eqline"><span class="em">⭐</span> + <span class="em">🌙</span> + <span class="em">🌙</span> = 17</div><div class="eqline"><span class="em">🪐</span> + <span class="em">🌙</span> = 10</div></div>'+
+      '<div class="ans"><span class="em">⭐</span> = <input class="num" type="text" inputmode="numeric" id="a1"> <span class="em">🌙</span> = <input class="num" type="text" inputmode="numeric" id="a2"> <span class="em">🪐</span> = <input class="num" type="text" inputmode="numeric" id="a3"></div>'+
+      '<div class="ans"><span>قيمة التعبير: <span class="em">🪐</span> × <span class="em">🌙</span> − <span class="em">⭐</span> =</span> <input class="num" type="text" inputmode="numeric" id="a4"></div><button class="btn" id="chk">افتحوا الباب</button>';
+      var want=['9','4','6','15'];
+      root.querySelector('#chk').addEventListener('click',function(){
+        var bad=0, empty=0;
+        want.forEach(function(w,i){ var el=root.querySelector('#a'+(i+1)); var v=norm(el.value); el.classList.remove('ok','no'); if(v===''){empty++;return;} if(v===w){el.classList.add('ok');} else {el.classList.add('no'); bad++;} });
+        if(empty){ api.say('اكتبوا كل القيم الأربع أولًا.',false); return; }
+        if(bad===0) { api.say('انفتح الباب الأول!',true); api.done(); }
+        else api.wrong('بعض القيم خاطئة (الملوّنة بالأحمر). راجعوا المعادلات.');
+      });
+    }});
+
+  /* 2: أنماط */
+  MS.push({t:'محرّك الأنماط', ic:'⚙️', story:'محرّك المحطة يقرأ أنماطًا من الأعداد. أكملوا كل نمط بالعدد التالي ليدور المحرّك.',
+    hints:['انظروا إلى العلاقة بين كل عددين متتاليين: فرق ثابت؟ أم ضرب؟ أم شيء آخر؟','النمط الأول يتضاعف ×3، والثاني أعداد مربّعة (1×1، 2×2…)، والثالث فروقه 2 ثم 4 ثم 8، والرابع كل عدد = مجموع العددين قبله.'],
+    init:function(root){
+      var seqs=[[[2,6,18,54],162],[[1,4,9,16,25],36],[[3,5,9,17],33],[[1,1,2,3,5,8],13]];
+      root.innerHTML=seqs.map(function(s,i){return '<div class="seq"><span class="nums">'+s[0].join(' ، ')+' ، ؟</span><input class="num" type="text" inputmode="numeric" id="s'+i+'" aria-label="النمط '+(i+1)+'"></div>';}).join('')+'<button class="btn" id="chk">شغّلوا المحرّك</button>';
+      root.querySelector('#chk').addEventListener('click',function(){
+        var bad=0, empty=0;
+        seqs.forEach(function(s,i){ var el=root.querySelector('#s'+i); if(el.disabled) return; var v=norm(el.value); el.classList.remove('ok','no'); if(v===''){empty++;return;} if(+v===s[1]){el.classList.add('ok'); el.disabled=true;} else {el.classList.add('no'); bad++;} });
+        var left=seqs.filter(function(s,i){return !root.querySelector('#s'+i).disabled;}).length;
+        if(left===0){ api.say('دار المحرّك!',true); api.done(); }
+        else if(empty&&!bad){ api.say('اكتبوا العدد التالي في كل نمط.',false); }
+        else if(bad) api.wrong('بعض الأنماط خاطئة. ابحثوا عن القاعدة من جديد.');
+      });
+    }});
+
+  /* 3: كاسر الشيفرة (بالتلميحات) */
+  MS.push({t:'كاسر الشيفرة', ic:'🔐', story:'غرفة التحكّم مقفلة بشيفرة من ثلاثة أرقام. اقرؤوا التلميحات بعناية لتعرفوا كل رقم.',
+    hints:['ابدؤوا بالتلميح الأول: ما العدد الوحيد الذي يقع بين 4 و6؟','الرقم الأول 5. الرقم الثاني أقل منه باثنين، فهو 3.'],
+    init:function(root){
+      root.innerHTML='<ol class="clues"><li>الرقم الأول هو العدد الذي يقع بين 4 و6.</li><li>الرقم الثاني أقل من الرقم الأول بمقدار 2.</li><li>الرقم الثالث هو نصف مجموع الرقمين الأول والثاني.</li><li>مجموع الأرقام الثلاثة يساوي 12 (للتأكّد من إجابتكم).</li></ol>'+
+      '<div class="ans"><span>الأول</span><input class="num" type="text" inputmode="numeric" maxlength="1" id="d1"> <span>الثاني</span><input class="num" type="text" inputmode="numeric" maxlength="1" id="d2"> <span>الثالث</span><input class="num" type="text" inputmode="numeric" maxlength="1" id="d3"></div><button class="btn" id="chk">افتحوا الغرفة</button>';
+      var want=['5','3','4'];
+      root.querySelector('#chk').addEventListener('click',function(){
+        var bad=0, empty=0;
+        want.forEach(function(w,i){ var el=root.querySelector('#d'+(i+1)); var v=norm(el.value); el.classList.remove('ok','no'); if(v===''){empty++;return;} if(v===w){el.classList.add('ok');} else {el.classList.add('no'); bad++;} });
+        if(empty){ api.say('اكتبوا الأرقام الثلاثة أولًا.',false); return; }
+        if(bad===0){ api.say('انفتحت غرفة التحكّم!',true); api.done(); }
+        else api.wrong('بعض الأرقام خاطئة (الملوّنة بالأحمر). راجعوا التلميحات.');
+      });
+    }});
+
+  /* 4: سودوكو 4×4 */
+  MS.push({t:'مربّع النجوم', ic:'🧩', story:'لوحة الطاقة تحتاج أرقامًا من 1 إلى 4 في كل صف، وفي كل عمود، وفي كل مربّع صغير (2×2) دون تكرار.',
+    hints:['ابدؤوا من الصف أو العمود أو المربّع الذي فيه أكبر عدد من الأرقام المعطاة.',function(){ return S.cur.ctx.reveal(); }],
+    init:function(root){
+      var G=[1,0,3,0,0,4,1,0,0,1,0,0,0,0,2,0], SOL=[1,2,3,4,3,4,1,2,2,1,4,3,4,3,2,1], cur=G.slice(), sel=-1;
+      function conflict(i){ var v=cur[i]; if(!v) return false; var r=Math.floor(i/4), c=i%4;
+        for(var j=0;j<16;j++){ if(j===i||cur[j]!==v) continue; var rr=Math.floor(j/4), cc=j%4;
+          if(rr===r||cc===c||(Math.floor(rr/2)===Math.floor(r/2)&&Math.floor(cc/2)===Math.floor(c/2))) return true; } return false; }
+      root.innerHTML='<div class="sud" id="sud"></div><div class="pad" id="pad"></div><div class="center" style="margin-top:12px"><button class="btn" id="chk">تحقّقوا من اللوحة</button></div>';
+      function draw(){
+        root.querySelector('#sud').innerHTML=cur.map(function(v,i){
+          var r=Math.floor(i/4), c=i%4, cls='cell'+(r===1?' r1':'')+(c===1?' c1':'')+(G[i]?' given':'')+(i===sel?' sel':'')+(conflict(i)?' bad':'');
+          return '<button class="'+cls+'" data-i="'+i+'" aria-label="خانة">'+(v||'')+'</button>';
+        }).join('');
+      }
+      root.querySelector('#pad').innerHTML=[1,2,3,4].map(function(n){return '<button data-n="'+n+'">'+n+'</button>';}).join('')+'<button data-n="0" aria-label="مسح">⌫</button>';
+      root.querySelector('#sud').addEventListener('click',function(e){ var b=e.target.closest('.cell'); if(!b) return; var i=+b.dataset.i; if(G[i]) return; sel=i; draw(); });
+      root.querySelector('#pad').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||sel<0) return; cur[sel]=+b.dataset.n; draw(); });
+      root.querySelector('#chk').addEventListener('click',function(){
+        if(cur.indexOf(0)>=0){ api.say('بقيت خانات فارغة. أكملوا اللوحة أولًا.',false); return; }
+        var bad=false; for(var i=0;i<16;i++) if(conflict(i)) bad=true;
+        if(bad) api.wrong('هناك أرقام مكرّرة (باللون الأحمر). صحّحوها.'); else { api.say('اللوحة صحيحة!',true); api.done(); }
+      });
+      S.cur.ctx.reveal=function(){ var empties=[]; for(var i=0;i<16;i++) if(!G[i]&&cur[i]!==SOL[i]) empties.push(i); if(!empties.length) return 'لا توجد خانة تحتاج إلى كشف.'; var k=empties[0]; cur[k]=SOL[k]; draw(); return 'كشفنا لكم خانة: الصف '+(Math.floor(k/4)+1)+'، العمود '+(k%4+1)+' = '+SOL[k]+'.'; };
+      draw();
+    }});
+
+  /* 5: من يجلس أين */
+  MS.push({t:'مقاعد الرواد', ic:'🧑‍🚀', story:'أربعة رواد يجلسون في أربعة مقاعد مرقّمة من 1 إلى 4 في غرفة القيادة. استنتجوا مقعد كل رائد من التلميحات.',
+    hints:['«ريم» تأتي مباشرة بعد «عمر». فهما مقعدان متتاليان بهذا الترتيب.','عمر يجلس في المقعد رقم 1.'],
+    init:function(root){
+      var names=['عمر','ريم','سلمى','يوسف'];
+      var clues=[
+        function(s){return s[1]===s[0]+1;},
+        function(s){return Math.abs(s[2]-s[3])===1;},
+        function(s){return Math.abs(s[3]-s[0])!==1;},
+        function(s){return s[2]<s[3];}
+      ];
+      var txt=['«ريم» تجلس في المقعد الذي يلي مقعد «عمر» مباشرة (رقم مقعدها أكبر بواحد).','«سلمى» تجلس بجانب «يوسف» (مقعداهما متجاوران).','«يوسف» لا يجلس بجانب «عمر».','رقم مقعد «سلمى» أصغر من رقم مقعد «يوسف».'];
+      root.innerHTML='<ol class="clues" id="cl">'+txt.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ol>'+names.map(function(n,i){return '<div class="seat"><b>'+n+'</b><select data-i="'+i+'" aria-label="مقعد '+n+'"><option value="">؟</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>';}).join('')+'<button class="btn" id="chk">تحقّقوا</button>';
+      root.querySelector('#chk').addEventListener('click',function(){
+        var s=[], i, sels=root.querySelectorAll('select');
+        for(i=0;i<4;i++){ if(sels[i].value===''){ api.say('اختاروا مقعدًا لكل رائد.',false); return; } s.push(+sels[i].value); }
+        if(new Set(s).size<4){ api.say('لا يجلس رائدان في المقعد نفسه.',false); return; }
+        var lis=root.querySelectorAll('#cl li'), okc=0;
+        clues.forEach(function(f,k){ var t=f(s); if(t) okc++; lis[k].className=t?'t':'f'; });
+        if(okc===4){ api.say('ترتيب صحيح! الرواد جلسوا في أماكنهم.',true); api.done(); }
+        else api.wrong('تحقّق '+okc+' من 4 تلميحات فقط. راجعوا التلميحات الحمراء.');
+      });
+    }});
+
+  /* 6: خزانات الأكسجين */
+  MS.push({t:'خزّانات الأكسجين', ic:'🧪', story:'تحتاجون إلى 4 لترات بالضبط في الخزّان الكبير (سعته 5 لترات) باستخدام خزّان صغير سعته 3 لترات. لا يوجد مقياس غير سعة الخزّانين!',
+    hints:['املؤوا الخزّان الكبير أولًا، ثم اسكبوا منه في الصغير.','بعد أن يمتلئ الصغير أفرغوه، ثم اسكبوا ما بقي في الكبير داخله، وكرّروا.'],
+    init:function(root){
+      var a=0,b=0,moves=0;
+      root.innerHTML='<div class="jars"><div class="jar"><div class="tank"><i id="ta"></i></div><div class="lv" id="la"></div><div class="sub">الكبير (5)</div></div><div class="jar"><div class="tank small"><i id="tb"></i></div><div class="lv" id="lb"></div><div class="sub">الصغير (3)</div></div></div><div class="mv" id="mv"></div><div class="acts"><button class="btn ghost sm" data-a="fa">املؤوا الكبير</button><button class="btn ghost sm" data-a="fb">املؤوا الصغير</button><button class="btn ghost sm" data-a="ea">أفرغوا الكبير</button><button class="btn ghost sm" data-a="eb">أفرغوا الصغير</button><button class="btn ghost sm" data-a="ab">اسكبوا الكبير في الصغير</button><button class="btn ghost sm" data-a="ba">اسكبوا الصغير في الكبير</button></div><p class="center"><button class="btn ghost sm" data-a="rs">إعادة من البداية</button></p>';
+      function draw(){ root.querySelector('#ta').style.height=(a/5*100)+'%'; root.querySelector('#tb').style.height=(b/3*100)+'%'; root.querySelector('#la').textContent=a+' لتر'; root.querySelector('#lb').textContent=b+' لتر'; root.querySelector('#mv').textContent='عدد الحركات: '+moves; }
+      root.addEventListener('click',function(e){
+        var btn=e.target.closest('button'); if(!btn||S.cur.done) return; var k=btn.dataset.a; if(!k) return;
+        if(k==='rs'){ a=0;b=0;moves=0; draw(); return; }
+        var na=a, nb=b;
+        if(k==='fa') na=5; else if(k==='fb') nb=3; else if(k==='ea') na=0; else if(k==='eb') nb=0;
+        else if(k==='ab'){ var t=Math.min(a,3-b); na=a-t; nb=b+t; } else if(k==='ba'){ var t2=Math.min(b,5-a); na=a+t2; nb=b-t2; }
+        if(na===a&&nb===b){ toast('هذه الحركة لا تغيّر شيئًا'); return; }
+        a=na; b=nb; moves++; draw();
+        if(a===4){ var pts=Math.max(40,100-6*(moves-6)-20*S.cur.hints); api.say('4 لترات بالضبط في '+moves+' حركات!',true); api.done({pts:pts,stars:moves<=6?3:moves<=8?2:1}); }
+      });
+      draw();
+    }});
+
+  /* 7: برج الطاقة (هانوي) */
+  MS.push({t:'برج الطاقة', ic:'🗼', story:'انقلوا الأقراص الأربعة من العمود الأول إلى العمود الثالث. لا تنقلوا إلا قرصًا واحدًا في كل مرة، ولا تضعوا قرصًا كبيرًا فوق قرص أصغر منه. الحد الأدنى للحركات 15!',
+    hints:['القرص الأصغر يتحرك في كل حركة فردية (الأولى والثالثة والخامسة…) وفي اتجاه واحد دائمًا.','لنقل 4 أقراص: انقلوا أولًا 3 أقراص إلى العمود الثاني، ثم الكبير إلى الثالث، ثم الثلاثة فوقه.'],
+    init:function(root){
+      var pegs=[[4,3,2,1],[],[]], sel=-1, moves=0;
+      root.innerHTML='<div class="mv" id="mv"></div><div class="pegs" id="pegs"></div><p class="center"><button class="btn ghost sm" id="rs">إعادة من البداية</button></p>';
+      function draw(){
+        root.querySelector('#mv').textContent='عدد الحركات: '+moves+' (الحد الأدنى 15)';
+        root.querySelector('#pegs').innerHTML=pegs.map(function(p,i){
+          return '<button class="peg'+(i===sel?' sel':'')+'" data-i="'+i+'" aria-label="العمود '+(i+1)+'">'+p.slice().reverse().map(function(d){return '<span class="disc d'+d+'" style="width:'+(26+d*17)+'%"></span>';}).join('')+'</button>';
+        }).join('');
+      }
+      root.querySelector('#pegs').addEventListener('click',function(e){
+        if(S.cur.done) return; var b=e.target.closest('.peg'); if(!b) return; var i=+b.dataset.i;
+        if(sel<0){ if(pegs[i].length) sel=i; draw(); return; }
+        if(sel===i){ sel=-1; draw(); return; }
+        var from=pegs[sel], to=pegs[i], d=from[from.length-1];
+        if(to.length&&to[to.length-1]<d){ toast('لا يمكن وضع قرص كبير فوق قرص أصغر'); shake(root.querySelector('#pegs')); sel=-1; draw(); return; }
+        to.push(from.pop()); moves++; sel=-1; draw();
+        if(pegs[2].length===4){ var pts=Math.max(40,100-4*(moves-15)-20*S.cur.hints); api.say('نقلتم البرج بـ '+moves+' حركة!',true); api.done({pts:pts,stars:moves<=15?3:moves<=19?2:1}); }
+      });
+      root.querySelector('#rs').addEventListener('click',function(){ if(S.cur.done) return; pegs=[[4,3,2,1],[],[]]; sel=-1; moves=0; draw(); });
+      draw();
+    }});
+
+  /* ================= النهاية ================= */
+  function gameOver(){
+    if(S.over) return; S.over=true; clearInterval(S.timer);
+    $('#oScore').textContent=S.score; $('#oDone').textContent=S.res.length; show('over');
+  }
+  function finalScreen(){
+    S.over=true; clearInterval(S.timer);
+    var bonus=S.practice?0:Math.round(S.ox)*2, total=S.score+bonus, rank, tx;
+    if(total>=800){rank='قائد المجرّة'; tx='أداء أسطوري! عقل بهذه الحدّة يستحق قيادة أسطول كامل.';}
+    else if(total>=650){rank='طيّار نجمي'; tx='مهارة عالية وهدوء تحت الضغط. أنتم على بعد خطوة من القمّة.';}
+    else if(total>=450){rank='رائد فضاء'; tx='أنقذتم المحطة بنجاح. جرّبوا مرة أخرى بأخطاء أقل لتنالوا لقبًا أعلى.';}
+    else {rank='متدرّب فضاء'; tx='أنجزتم الرحلة! التدريب يصنع القادة، فأعيدوها بخطة جديدة.';}
+    $('#rank').textContent=rank; $('#rankTx').textContent=tx; $('#tScore').textContent=total;
+    $('#tNote').textContent=S.practice?'(وضع الاستكشاف)':'(منها '+bonus+' نقطة من الأكسجين المتبقي)';
+    $('#sum').innerHTML=S.res.map(function(r){return '<div class="line"><span>'+r.ic+' '+r.t+'</span><span><span class="stars">'+stars(r.st)+'</span> · '+r.pts+'</span></div>';}).join('');
+    show('final'); $('#hud').hidden=true;
+  }
+
+  $('#launch').addEventListener('click',function(){
+    S.practice=$('#practice').checked; S.ox=100; S.score=0; S.res=[]; S.over=false; S.tick=0;
+    if(!S.practice){ S.timer=setInterval(function(){ S.tick++; if(S.tick%18===0) oxy(-1); },1000); }
+    startMission(0);
+  });
+  $('#again').addEventListener('click',function(){ location.reload(); });
+  $('#again2').addEventListener('click',function(){ location.reload(); });
+  hud();
+})();
+</script>
+</body>
+</html>
